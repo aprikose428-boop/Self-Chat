@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>心のお守りチャット - セルフケアアプリ</title>
+    <!-- Tailwind CSSの読み込み -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts (丸みのある優しい日本語フォント Zen Maru Gothic と Inter) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Inter"', 'sans-serif'],
+                    },
+                    colors: {
+                        beige: {
+                            50: '#FAF8F5',  // 全体のベース背景
+                            100: '#F3EFEA', // カード・ヘッダー背景
+                            200: '#E6DFD5', // ボーダーや控えめな要素
+                            300: '#D5CBBF',
+                            700: '#5C544B', // メインテキスト（真っ黒より優しい焦げ茶）
+                            500: '#8C8276', // サブテキスト
+                        },
+                        sage: {
+                            50: '#F2F7F4',
+                            100: '#E1EDE6', // 天使モードの吹き出し背景
+                            400: '#7FB093',
+                            500: '#639A7A', // メインの差し色（癒やしの緑）
+                            600: '#4E7D62', // ボタンホバー・アクティブ
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* スクロールバーをスッキリさせる */
+        ::-webkit-scrollbar {
+            width: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D5CBBF;
+            border-radius: 9999px;
+        }
+
+        /* 吹き出しがふわっと現れるアニメーション */
+        @keyframes popInLeft {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes popInRight {
+            0% {
+                opacity: 0;
+                transform: translateY(10px) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .animate-bubble-left {
+            animation: popInLeft 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: bottom left;
+        }
+
+        .animate-bubble-right {
+            animation: popInRight 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            transform-origin: bottom right;
+        }
+
+        /* スマホでのタップ時のハイライトを消す */
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* iOS Safariのバウンススクロール制御と高さ調整 */
+        body {
+            height: 100dvh;
+            overflow: hidden;
+            background-color: #FAF8F5;
+            color: #5C544B;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center antialiased selection:bg-sage-100">
+
+    <!-- スマホ画面にフィットするメインコンテナ（PCで見たときもスマホサイズで中央表示） -->
+    <div class="w-full max-w-md h-full bg-beige-50 flex flex-col shadow-xl sm:border-x sm:border-beige-200 relative">
+
+        <!-- ヘッダーエリア -->
+        <header class="bg-beige-100/90 backdrop-blur-md px-5 py-3.5 border-b border-beige-200 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-sage-500/15 flex items-center justify-center text-sage-600 text-base shrink-0">
+                    ☁️
+                </div>
+                <div>
+                    <h1 id="headerPartnerName" class="text-base font-bold text-beige-700 tracking-wide">あいちゃん</h1>
+                    <p class="text-[11px] text-beige-500">大切な人の気持ちに寄り添う場所</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <!-- 名前設定ボタン -->
+                <button id="editNamesBtn" type="button" class="text-xs text-sage-600 hover:text-sage-600 bg-sage-100 hover:bg-sage-100/80 px-3.5 py-1.5 rounded-full font-medium transition active:scale-95 flex items-center gap-1">
+                    <span>✎ 名前変更</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- チャット表示エリア（縦スクロールのみ） -->
+        <main id="chatContainer" class="flex-1 overflow-y-auto px-4 py-6 space-y-5 scroll-smooth">
+            <!-- JavaScriptでここに吹き出しが描画されます -->
+        </main>
+
+        <!-- 下部コントロール＆入力エリア（片手で押しやすい大きめ設計） -->
+        <footer class="bg-beige-100 border-t border-beige-200 px-4 pt-3 pb-5 shrink-0 transition-colors duration-300" id="footerArea">
+            
+            <!-- 1. モード切り替えスイッチ（セグメントコントロール風） -->
+            <div class="bg-beige-200/80 p-1 rounded-2xl flex items-center mb-3 relative">
+                <!-- チャット相手（ネガティブ吐き出し側）ボタン -->
+                <button id="modeSelfBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 bg-white text-beige-700 shadow-sm">
+                    <span class="text-base">☁️</span>
+                    <span id="btnPartnerLabel">今の気持ち</span>
+                </button>
+
+                <!-- ユーザー自身（優しい返信側）ボタン -->
+                <button id="modeAngelBtn" type="button" class="flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 text-beige-500 hover:text-beige-700">
+                    <span class="text-base">🍀</span>
+                    <span id="btnUserLabel">寄添い</span>
+                </button>
+            </div>
+
+            <!-- 現在のモードのヒント表示 -->
+            <div id="modeHint" class="text-xs text-beige-500 mb-2 px-1 flex items-center gap-1.5 transition-all">
+                <span class="inline-block w-2 h-2 rounded-full bg-beige-300" id="modeDot"></span>
+                <span id="modeHintText">あいちゃんの弱音やモヤモヤを、そのまま吐き出してみよう</span>
+            </div>
+
+            <!-- 2. 入力欄と大きな送信ボタン -->
+            <form id="messageForm" class="flex items-end gap-2.5">
+                <div class="flex-1 relative">
+                    <textarea 
+                        id="messageInput" 
+                        rows="2" 
+                        placeholder="いまどんな気持ち？無理に前向きにならなくて大丈夫だよ..." 
+                        class="w-full bg-white border-2 border-beige-200 focus:border-beige-300 rounded-2xl px-4 py-3 text-[15px] text-beige-700 placeholder-beige-500/60 focus:outline-none resize-none leading-relaxed transition-colors"
+                    ></textarea>
+                </div>
+
+                <!-- 片手で押しやすい大きめの送信ボタン -->
+                <button 
+                    id="sendBtn" 
+                    type="submit" 
+                    aria-label="送信する"
+                    class="h-[54px] w-[54px] rounded-2xl bg-beige-700 hover:bg-beige-700/90 text-white flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-all duration-200"
+                >
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 translate-x-0.5 -translate-y-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="22" y1="2" x2="11" y2="13"></line>
+                        <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                    </svg>
+                </button>
+            </form>
+        </footer>
+
+        <!-- 名前変更用のカスタムモーダル -->
+        <div id="nameModal" class="hidden fixed inset-0 bg-beige-700/40 backdrop-blur-xs z-50 flex items-center justify-center p-5">
+            <div class="bg-beige-50 rounded-3xl p-6 max-w-xs w-full shadow-2xl border border-beige-200 space-y-4">
+                <div class="text-center space-y-1">
+                    <div class="w-11 h-11 rounded-full bg-sage-100 text-sage-600 flex items-center justify-center mx-auto text-lg mb-2">
+                        ✏️
+                    </div>
+                    <h2 class="text-base font-bold text-beige-700">お名前の設定</h2>
+                    <p class="text-[11px] text-beige-500 leading-relaxed">
+                        弱音を吐き出している人（大切な人や自分の名前）と、返信するあなたの名前を決められます。
+                    </p>
+                </div>
+
+                <div class="space-y-3 text-left">
+                    <div>
+                        <label for="inputPartnerName" class="block text-xs font-bold text-beige-700 mb-1">
+                            ☁️ 大切に人の名前（チャット相手）
+                        </label>
+                        <input 
+                            type="text" 
+                            id="inputPartnerName" 
+                            maxlength="15"
+                            placeholder="例：あいちゃん" 
+                            class="w-full bg-white border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="inputUserName" class="block text-xs font-bold text-beige-700 mb-1">
+                            🍀 あなたの名前
+                        </label>
+                        <input 
+                            type="text" 
+                            id="inputUserName" 
+                            maxlength="15"
+                            placeholder="例：はなこ" 
+                            class="w-full bg-white border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
+                        >
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button id="cancelNameBtn" type="button" class="flex-1 py-3 rounded-2xl bg-beige-200 text-beige-700 text-sm font-bold active:scale-95 transition">
+                        閉じる
+                    </button>
+                    <button id="saveNameBtn" type="button" class="flex-1 py-3 rounded-2xl bg-sage-500 text-white text-sm font-bold shadow-sm active:scale-95 transition">
+                        保存する
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 個別メッセージ削除確認用の優しいカスタムモーダル -->
+        <div id="deleteModal" class="hidden fixed inset-0 bg-beige-700/40 backdrop-blur-xs z-50 flex items-center justify-center p-5">
+            <div class="bg-beige-50 rounded-3xl p-6 max-w-xs w-full shadow-2xl border border-beige-200 text-center space-y-4">
+                <div class="w-12 h-12 rounded-full bg-beige-200 text-beige-700 flex items-center justify-center mx-auto text-xl">
+                    🍃
+                </div>
+                <h2 class="text-base font-bold text-beige-700">このメッセージを削除しますか？</h2>
+                <p id="deletePreviewText" class="text-xs text-beige-500 bg-white/80 p-3 rounded-2xl border border-beige-200 line-clamp-3 leading-relaxed">
+                </p>
+                <div class="flex gap-2.5 pt-1">
+                    <button id="cancelDeleteBtn" type="button" class="flex-1 py-3 rounded-2xl bg-beige-200 text-beige-700 text-sm font-bold active:scale-95 transition">
+                        残しておく
+                    </button>
+                    <button id="confirmDeleteBtn" type="button" class="flex-1 py-3 rounded-2xl bg-beige-700 text-white text-sm font-bold shadow-sm active:scale-95 transition">
+                        削除する
+                    </button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 状態管理 ---
+        let currentMode = 'self'; // 'self' (相手側・左) または 'angel' (自分側・右)
+        let targetDeleteId = null; // 削除対象のメッセージID
+        const STORAGE_KEY = 'kokoro_omamori_messages_v2';
+        const NAMES_STORAGE_KEY = 'kokoro_omamori_names_v1';
+
+        // 名前の初期値
+        let appNames = {
+            partnerName: 'あいちゃん',
+            userName: 'はなこ'
+        };
+
+        // 初期のサンプル対話データ
+        const defaultMessages = [
+            {
+                id: 1,
+                sender: 'self',
+                text: '今日もなんだか何もできなかった気がする…周りの人と比べて焦っちゃうな。',
+                time: '12:30'
+            },
+            {
+                id: 2,
+                sender: 'angel',
+                text: '今日まで毎日よく頑張ってるよ。休むことも大切な時間だから、焦らなくて大丈夫。今のままでも十分素敵だよ🌿',
+                time: '12:31'
+            }
+        ];
+
+        let messages = [];
+
+        // --- DOM要素の取得 ---
+        const chatContainer = document.getElementById('chatContainer');
+        const messageForm = document.getElementById('messageForm');
+        const messageInput = document.getElementById('messageInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const modeSelfBtn = document.getElementById('modeSelfBtn');
+        const modeAngelBtn = document.getElementById('modeAngelBtn');
+        const modeHintText = document.getElementById('modeHintText');
+        const modeDot = document.getElementById('modeDot');
+        const footerArea = document.getElementById('footerArea');
+
+        // 名前関連のDOM
+        const headerPartnerName = document.getElementById('headerPartnerName');
+        const editNamesBtn = document.getElementById('editNamesBtn');
+        const nameModal = document.getElementById('nameModal');
+        const inputPartnerName = document.getElementById('inputPartnerName');
+        const inputUserName = document.getElementById('inputUserName');
+        const cancelNameBtn = document.getElementById('cancelNameBtn');
+        const saveNameBtn = document.getElementById('saveNameBtn');
+
+        // 個別削除モーダル関連
+        const deleteModal = document.getElementById('deleteModal');
+        const deletePreviewText = document.getElementById('deletePreviewText');
+        const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
+        const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+
+        // --- 初期化処理 ---
+        function init() {
+            // 名前の読み込み
+            try {
+                const savedNames = localStorage.getItem(NAMES_STORAGE_KEY);
+                if (savedNames) {
+                    appNames = { ...appNames, ...JSON.parse(savedNames) };
+                }
+            } catch (e) {
+                console.error('名前の読み込みエラー:', e);
+            }
+
+            // メッセージの読み込み
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    messages = JSON.parse(saved);
+                } else {
+                    messages = [...defaultMessages];
+                    saveMessages();
+                }
+            } catch (e) {
+                console.error('ストレージ読み込みエラー:', e);
+                messages = [...defaultMessages];
+            }
+
+            applyNamesToUI();
+            renderAllMessages();
+            updateModeUI();
+        }
+
+        // --- 名前を画面に反映 ---
+        function applyNamesToUI() {
+            headerPartnerName.textContent = appNames.partnerName;
+        }
+
+        // --- 名前の保存 ---
+        function saveNames() {
+            try {
+                localStorage.setItem(NAMES_STORAGE_KEY, JSON.stringify(appNames));
+            } catch (e) {
+                console.error('名前の保存エラー:', e);
+            }
+        }
+
+        // --- メッセージの保存 ---
+        function saveMessages() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
+            } catch (e) {
+                console.error('ストレージ保存エラー:', e);
+            }
+        }
+
+        // --- 現在時刻のフォーマット (HH:MM) ---
+        function getCurrentTime() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // --- HTMLエスケープ（XSS対策） ---
+        function escapeHTML(str) {
+            return str.replace(/[&<>'"]/g, tag => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                "'": '&#39;',
+                '"': '&quot;'
+            }[tag]));
+        }
+
+        // --- 吹き出し要素の作成 ---
+        function createBubbleElement(msg, animate = false) {
+            const wrapper = document.createElement('div');
+            wrapper.dataset.id = msg.id;
+            
+            if (msg.sender === 'self') {
+                // 左側：チャット相手
+                wrapper.className = `group flex items-end gap-2.5 max-w-[88%] ${animate ? 'animate-bubble-left' : ''}`;
+                wrapper.innerHTML = `
+                    <div class="w-9 h-9 rounded-full bg-beige-200 flex items-center justify-center text-base shrink-0 shadow-xs mb-1">
+                        ☁️
+                    </div>
+                    <div class="flex flex-col items-start">
+                        <span class="text-[11px] text-beige-500 ml-1 mb-1">${escapeHTML(appNames.partnerName)}</span>
+                        <div class="flex items-end gap-1.5">
+                            <div class="bubble-body cursor-pointer active:scale-[0.98] transition-transform bg-white border border-beige-200 text-beige-700 px-4 py-3 rounded-2xl rounded-bl-sm shadow-xs text-[15px] leading-relaxed whitespace-pre-wrap break-words" title="タップして削除">${escapeHTML(msg.text)}</div>
+                            <div class="flex flex-col items-start shrink-0 mb-0.5 gap-0.5">
+                                <button type="button" class="delete-msg-btn text-[10px] text-beige-500/60 hover:text-beige-700 px-1 py-0.5 rounded transition" aria-label="削除">削除</button>
+                                <span class="text-[10px] text-beige-500">${msg.time}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                // 右側：ユーザー自身
+                wrapper.className = `group flex items-end justify-end gap-2.5 max-w-[88%] ml-auto ${animate ? 'animate-bubble-right' : ''}`;
+                wrapper.innerHTML = `
+                    <div class="flex flex-col items-end">
+                        <span class="text-[11px] text-sage-600 font-medium mr-1 mb-1">${escapeHTML(appNames.userName)}</span>
+                        <div class="flex items-end gap-1.5">
+                            <div class="flex flex-col items-end shrink-0 mb-0.5 gap-0.5">
+                                <button type="button" class="delete-msg-btn text-[10px] text-beige-500/60 hover:text-beige-700 px-1 py-0.5 rounded transition" aria-label="削除">削除</button>
+                                <span class="text-[10px] text-beige-500">${msg.time}</span>
+                            </div>
+                            <div class="bubble-body cursor-pointer active:scale-[0.98] transition-transform bg-sage-100 border border-sage-400/30 text-beige-700 px-4 py-3 rounded-2xl rounded-br-sm shadow-xs text-[15px] leading-relaxed whitespace-pre-wrap break-words" title="タップして削除">${escapeHTML(msg.text)}</div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // 削除ボタン、または吹き出し自体のタップで削除確認モーダルを開く
+            const deleteBtn = wrapper.querySelector('.delete-msg-btn');
+            const bubbleBody = wrapper.querySelector('.bubble-body');
+            
+            const openDeleteConfirm = () => {
+                targetDeleteId = msg.id;
+                deletePreviewText.textContent = msg.text;
+                deleteModal.classList.remove('hidden');
+            };
+
+            deleteBtn.addEventListener('click', openDeleteConfirm);
+            bubbleBody.addEventListener('click', openDeleteConfirm);
+
+            return wrapper;
+        }
+
+        // --- 全メッセージの再描画 ---
+        function renderAllMessages() {
+            chatContainer.innerHTML = '';
+            
+            // 日付バッジ（雰囲気づくり）
+            const dateBadge = document.createElement('div');
+            dateBadge.className = 'flex justify-center mb-2';
+            dateBadge.innerHTML = `<span class="text-[11px] bg-beige-200/70 text-beige-500 px-3 py-1 rounded-full">今日</span>`;
+            chatContainer.appendChild(dateBadge);
+
+            messages.forEach(msg => {
+                chatContainer.appendChild(createBubbleElement(msg, false));
+            });
+
+            scrollToBottom();
+        }
+
+        // --- 一番下へスムーズスクロール ---
+        function scrollToBottom() {
+            requestAnimationFrame(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            });
+        }
+
+        // --- モード切り替え時のUI更新 ---
+        function updateModeUI() {
+            if (currentMode === 'self') {
+                // 「☁️ 今の気持ち」モードのスタイル
+                modeSelfBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 bg-white text-beige-700 shadow-sm';
+                modeAngelBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 text-beige-500 hover:text-beige-700';
+                
+                footerArea.classList.remove('bg-sage-50');
+                footerArea.classList.add('bg-beige-100');
+
+                modeDot.className = 'inline-block w-2 h-2 rounded-full bg-beige-300';
+                modeHintText.textContent = `今の弱音やモヤモヤを、そのまま吐き出してみよう`;
+                modeHintText.className = 'text-beige-500';
+
+                messageInput.placeholder = 'いまどんな気持ち？無理に前向きにならなくて大丈夫だよ...';
+                messageInput.classList.remove('border-sage-400/50', 'focus:border-sage-500');
+                messageInput.classList.add('border-beige-200', 'focus:border-beige-300');
+
+                sendBtn.className = 'h-[54px] w-[54px] rounded-2xl bg-beige-700 hover:bg-beige-700/90 text-white flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-all duration-200';
+            } else {
+                // 「🍀 寄添い」モードのスタイル
+                modeAngelBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 bg-sage-500 text-white shadow-sm';
+                modeSelfBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 text-beige-500 hover:text-beige-700';
+
+                footerArea.classList.remove('bg-beige-100');
+                footerArea.classList.add('bg-sage-50');
+
+                modeDot.className = 'inline-block w-2 h-2 rounded-full bg-sage-500';
+                modeHintText.textContent = `${appNames.userName}として、${appNames.partnerName}に優しい言葉をかけてあげよう`;
+                modeHintText.className = 'text-sage-600 font-medium';
+
+                messageInput.placeholder = `${appNames.partnerName}にどんな優しい言葉をかけてあげる？`;
+                messageInput.classList.remove('border-beige-200', 'focus:border-beige-300');
+                messageInput.classList.add('border-sage-400/50', 'focus:border-sage-500');
+
+                sendBtn.className = 'h-[54px] w-[54px] rounded-2xl bg-sage-500 hover:bg-sage-600 text-white flex items-center justify-center shrink-0 shadow-md active:scale-95 transition-all duration-200';
+            }
+        }
+
+        // --- イベントリスナー設定 ---
+
+        // モード切替ボタン
+        modeSelfBtn.addEventListener('click', () => {
+            currentMode = 'self';
+            updateModeUI();
+            messageInput.focus();
+        });
+
+        modeAngelBtn.addEventListener('click', () => {
+            currentMode = 'angel';
+            updateModeUI();
+            messageInput.focus();
+        });
+
+        // メッセージ送信処理
+        messageForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = messageInput.value.trim();
+            if (!text) return;
+
+            const newMsg = {
+                id: Date.now(),
+                sender: currentMode,
+                text: text,
+                time: getCurrentTime()
+            };
+
+            messages.push(newMsg);
+            saveMessages();
+
+            // 吹き出しをアニメーション付きで追加
+            const bubble = createBubbleElement(newMsg, true);
+            chatContainer.appendChild(bubble);
+            scrollToBottom();
+
+            // 入力欄をクリア
+            messageInput.value = '';
+
+            // 今の気持ち（ネガティブ）を吐き出した直後は、自然に「寄添い」へ自動切り替え
+            if (currentMode === 'self') {
+                setTimeout(() => {
+                    currentMode = 'angel';
+                    updateModeUI();
+                }, 400);
+            }
+        });
+
+        // PCでのEnter送信（Shift+Enterで改行）サポート
+        messageInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
+                e.preventDefault();
+                messageForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // 名前変更モーダルの操作
+        editNamesBtn.addEventListener('click', () => {
+            inputPartnerName.value = appNames.partnerName;
+            inputUserName.value = appNames.userName;
+            nameModal.classList.remove('hidden');
+        });
+
+        cancelNameBtn.addEventListener('click', () => {
+            nameModal.classList.add('hidden');
+        });
+
+        saveNameBtn.addEventListener('click', () => {
+            const newPartner = inputPartnerName.value.trim() || 'あいちゃん';
+            const newUser = inputUserName.value.trim() || 'はなこ';
+            
+            appNames.partnerName = newPartner;
+            appNames.userName = newUser;
+            
+            saveNames();
+            applyNamesToUI();
+            updateModeUI();
+            renderAllMessages();
+            nameModal.classList.add('hidden');
+        });
+
+        // 個別削除モーダルの操作
+        cancelDeleteBtn.addEventListener('click', () => {
+            targetDeleteId = null;
+            deleteModal.classList.add('hidden');
+        });
+
+        confirmDeleteBtn.addEventListener('click', () => {
+            if (targetDeleteId !== null) {
+                messages = messages.filter(m => m.id !== targetDeleteId);
+                saveMessages();
+                renderAllMessages();
+                targetDeleteId = null;
+            }
+            deleteModal.classList.add('hidden');
+        });
+
+        // アプリ起動
+        init();
+    </script>
+</body>
+</html>

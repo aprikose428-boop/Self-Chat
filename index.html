@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>心のお守りチャット - セルフコンパッションアプリ</title>
+    <title>心のお守りチャット - セルフケアアプリ</title>
     <!-- Tailwind CSSの読み込み -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts (丸みのある優しい日本語フォント Zen Maru Gothic と Inter) -->
@@ -105,22 +105,92 @@
     <!-- スマホ画面にフィットするメインコンテナ（PCで見たときもスマホサイズで中央表示） -->
     <div class="w-full max-w-md h-full bg-beige-50 flex flex-col shadow-xl sm:border-x sm:border-beige-200 relative">
 
-        <!-- ヘッダーエリア -->
-        <header class="bg-beige-100/90 backdrop-blur-md px-5 py-3.5 border-b border-beige-200 flex items-center justify-between shrink-0 z-10">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-full bg-sage-500/15 flex items-center justify-center text-sage-600 text-base shrink-0">
-                    ☁️
+        <!-- 【新規】アカウント選択・新規作成画面（ログイン画面） -->
+        <div id="authScreen" class="absolute inset-0 bg-beige-50 z-40 flex flex-col justify-between p-6 overflow-y-auto">
+            <div class="my-auto space-y-6 max-w-sm mx-auto w-full">
+                <!-- ロゴ・タイトル -->
+                <div class="text-center space-y-2">
+                    <div class="w-16 h-16 rounded-3xl bg-sage-100 text-sage-600 flex items-center justify-center mx-auto text-3xl shadow-xs">
+                        🌿
+                    </div>
+                    <h1 class="text-xl font-bold text-beige-700 tracking-wide">心のお守りチャット</h1>
+                    <p class="text-xs text-beige-500 leading-relaxed">
+                        あなただけの秘密の対話スペース。<br>誰にも見られない安心できる場所をつくろう。
+                    </p>
                 </div>
-                <div>
-                    <h1 id="headerPartnerName" class="text-base font-bold text-beige-700 tracking-wide">あいちゃん</h1>
-                    <p class="text-[11px] text-beige-500">大切な人の気持ちに寄り添う場所</p>
+
+                <!-- 新規スペース作成フォーム -->
+                <div class="bg-white rounded-3xl p-5 border border-beige-200 shadow-xs space-y-4">
+                    <h2 class="text-sm font-bold text-beige-700 text-center">新しくスペースをつくる</h2>
+                    
+                    <div class="space-y-3">
+                        <div>
+                            <label for="regUserName" class="block text-xs font-bold text-beige-700 mb-1">
+                                🌿 あなたの名前（ユーザー名・重複不可）
+                            </label>
+                            <input 
+                                type="text" 
+                                id="regUserName" 
+                                maxlength="15"
+                                placeholder="例：はなこ" 
+                                class="w-full bg-beige-50 border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
+                            >
+                            <p id="regErrorMsg" class="hidden text-[11px] text-rose-500 mt-1 font-medium"></p>
+                        </div>
+
+                        <div>
+                            <label for="regPartnerName" class="block text-xs font-bold text-beige-700 mb-1">
+                                ☁️ 大切な相手の名前（重複OK）
+                            </label>
+                            <input 
+                                type="text" 
+                                id="regPartnerName" 
+                                maxlength="15"
+                                placeholder="例：あいちゃん（自分の名前でもOK）" 
+                                class="w-full bg-beige-50 border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
+                            >
+                        </div>
+                    </div>
+
+                    <button id="createAccountBtn" type="button" class="w-full py-3.5 rounded-2xl bg-sage-500 hover:bg-sage-600 text-white text-sm font-bold shadow-sm active:scale-95 transition">
+                        この名前ではじめる
+                    </button>
+                </div>
+
+                <!-- 既存アカウント一覧（登録済みのユーザーがいる場合のみ表示） -->
+                <div id="existingAccountsSection" class="hidden space-y-2.5">
+                    <p class="text-xs font-bold text-beige-500 text-center">これまでのスペースに入る</p>
+                    <div id="accountList" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <!-- JavaScriptでアカウントボタンが生成されます -->
+                    </div>
                 </div>
             </div>
 
-            <div class="flex items-center gap-2">
+            <p class="text-[10px] text-beige-500/80 text-center pt-4">
+                ※データはこの端末内にのみ安全に保存されます
+            </p>
+        </div>
+
+        <!-- ヘッダーエリア -->
+        <header class="bg-beige-100/90 backdrop-blur-md px-4 py-3.5 border-b border-beige-200 flex items-center justify-between shrink-0 z-10">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 rounded-full bg-sage-500/15 flex items-center justify-center text-sage-600 text-base shrink-0">
+                    ☁️
+                </div>
+                <div class="truncate">
+                    <h1 id="headerPartnerName" class="text-base font-bold text-beige-700 tracking-wide truncate">あいちゃん</h1>
+                    <p id="headerSubText" class="text-[11px] text-beige-500 truncate">はなこの対話スペース</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
                 <!-- 名前設定ボタン -->
-                <button id="editNamesBtn" type="button" class="text-xs text-sage-600 hover:text-sage-600 bg-sage-100 hover:bg-sage-100/80 px-3.5 py-1.5 rounded-full font-medium transition active:scale-95 flex items-center gap-1">
-                    <span>✎ 名前変更</span>
+                <button id="editNamesBtn" type="button" class="text-xs text-sage-600 bg-sage-100 hover:bg-sage-100/80 px-2.5 py-1.5 rounded-full font-medium transition active:scale-95">
+                    ✎ 名前
+                </button>
+                <!-- スペース切替ボタン -->
+                <button id="switchAccountBtn" type="button" class="text-xs text-beige-700 bg-beige-200/80 hover:bg-beige-200 px-2.5 py-1.5 rounded-full font-medium transition active:scale-95">
+                    切替
                 </button>
             </div>
         </header>
@@ -189,14 +259,14 @@
                     </div>
                     <h2 class="text-base font-bold text-beige-700">お名前の設定</h2>
                     <p class="text-[11px] text-beige-500 leading-relaxed">
-                        弱音を吐き出している人（大切な人や自分の名前）と、返信するあなたの名前を決められます。
+                        弱音を吐き出す相手（大切にしたい人や自分の名前）と、返信するあなたの名前を決められます。
                     </p>
                 </div>
 
                 <div class="space-y-3 text-left">
                     <div>
                         <label for="inputPartnerName" class="block text-xs font-bold text-beige-700 mb-1">
-                            ☁️ 大切に人の名前（チャット相手）
+                            ☁️ チャット相手（大切にしたい名前）
                         </label>
                         <input 
                             type="text" 
@@ -209,7 +279,7 @@
 
                     <div>
                         <label for="inputUserName" class="block text-xs font-bold text-beige-700 mb-1">
-                            🍀 あなたの名前
+                            🌿 あなたの名前（返信する側・重複不可）
                         </label>
                         <input 
                             type="text" 
@@ -218,6 +288,7 @@
                             placeholder="例：はなこ" 
                             class="w-full bg-white border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
                         >
+                        <p id="editNameErrorMsg" class="hidden text-[11px] text-rose-500 mt-1 font-medium"></p>
                     </div>
                 </div>
 
@@ -258,14 +329,13 @@
         // --- 状態管理 ---
         let currentMode = 'self'; // 'self' (相手側・左) または 'angel' (自分側・右)
         let targetDeleteId = null; // 削除対象のメッセージID
-        const STORAGE_KEY = 'kokoro_omamori_messages_v2';
-        const NAMES_STORAGE_KEY = 'kokoro_omamori_names_v1';
+        let currentUserId = null; // 現在ログイン中のユーザー名（一意のIDとして使用）
+        
+        const ACCOUNTS_KEY = 'kokoro_omamori_accounts_v1'; // 全アカウント一覧の保存キー
+        const CURRENT_USER_KEY = 'kokoro_omamori_current_user_v1'; // ログイン状態保持キー
 
-        // 名前の初期値
-        let appNames = {
-            partnerName: 'あいちゃん',
-            userName: 'はなこ'
-        };
+        // 全アカウントデータ: { "はなこ": { userName: "はなこ", partnerName: "あいちゃん", messages: [...] } }
+        let accounts = {};
 
         // 初期のサンプル対話データ
         const defaultMessages = [
@@ -283,9 +353,16 @@
             }
         ];
 
-        let messages = [];
-
         // --- DOM要素の取得 ---
+        const authScreen = document.getElementById('authScreen');
+        const regUserName = document.getElementById('regUserName');
+        const regPartnerName = document.getElementById('regPartnerName');
+        const regErrorMsg = document.getElementById('regErrorMsg');
+        const createAccountBtn = document.getElementById('createAccountBtn');
+        const existingAccountsSection = document.getElementById('existingAccountsSection');
+        const accountList = document.getElementById('accountList');
+        const switchAccountBtn = document.getElementById('switchAccountBtn');
+
         const chatContainer = document.getElementById('chatContainer');
         const messageForm = document.getElementById('messageForm');
         const messageInput = document.getElementById('messageInput');
@@ -298,10 +375,12 @@
 
         // 名前関連のDOM
         const headerPartnerName = document.getElementById('headerPartnerName');
+        const headerSubText = document.getElementById('headerSubText');
         const editNamesBtn = document.getElementById('editNamesBtn');
         const nameModal = document.getElementById('nameModal');
         const inputPartnerName = document.getElementById('inputPartnerName');
         const inputUserName = document.getElementById('inputUserName');
+        const editNameErrorMsg = document.getElementById('editNameErrorMsg');
         const cancelNameBtn = document.getElementById('cancelNameBtn');
         const saveNameBtn = document.getElementById('saveNameBtn');
 
@@ -311,58 +390,111 @@
         const cancelDeleteBtn = document.getElementById('cancelDeleteBtn');
         const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
 
+        // 現在ログイン中のアカウントオブジェクトを取得するヘルパー
+        function getCurrentAccount() {
+            return accounts[currentUserId] || null;
+        }
+
         // --- 初期化処理 ---
         function init() {
-            // 名前の読み込み
             try {
-                const savedNames = localStorage.getItem(NAMES_STORAGE_KEY);
-                if (savedNames) {
-                    appNames = { ...appNames, ...JSON.parse(savedNames) };
+                const savedAccounts = localStorage.getItem(ACCOUNTS_KEY);
+                if (savedAccounts) {
+                    accounts = JSON.parse(savedAccounts);
                 }
-            } catch (e) {
-                console.error('名前の読み込みエラー:', e);
-            }
 
-            // メッセージの読み込み
-            try {
-                const saved = localStorage.getItem(STORAGE_KEY);
-                if (saved) {
-                    messages = JSON.parse(saved);
+                // 旧バージョンのデータがあれば「はなこ」として自動引き継ぎ
+                const oldMsgs = localStorage.getItem('kokoro_omamori_messages_v2');
+                if (oldMsgs && Object.keys(accounts).length === 0) {
+                    const oldNames = JSON.parse(localStorage.getItem('kokoro_omamori_names_v1') || '{"partnerName":"あいちゃん","userName":"はなこ"}');
+                    accounts[oldNames.userName] = {
+                        userName: oldNames.userName,
+                        partnerName: oldNames.partnerName,
+                        messages: JSON.parse(oldMsgs)
+                    };
+                    saveAllAccounts();
+                }
+
+                const lastUser = localStorage.getItem(CURRENT_USER_KEY);
+                if (lastUser && accounts[lastUser]) {
+                    loginUser(lastUser);
                 } else {
-                    messages = [...defaultMessages];
-                    saveMessages();
+                    showAuthScreen();
                 }
             } catch (e) {
-                console.error('ストレージ読み込みエラー:', e);
-                messages = [...defaultMessages];
+                console.error('初期化エラー:', e);
+                showAuthScreen();
+            }
+        }
+
+        // --- 全アカウントデータの保存 ---
+        function saveAllAccounts() {
+            try {
+                localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+            } catch (e) {
+                console.error('保存エラー:', e);
+            }
+        }
+
+        // --- アカウント選択・作成画面の表示 ---
+        function showAuthScreen() {
+            regUserName.value = '';
+            regPartnerName.value = '';
+            regErrorMsg.classList.add('hidden');
+            renderAccountList();
+            authScreen.classList.remove('hidden');
+        }
+
+        // --- 登録済みアカウント一覧の描画 ---
+        function renderAccountList() {
+            const userKeys = Object.keys(accounts);
+            if (userKeys.length === 0) {
+                existingAccountsSection.classList.add('hidden');
+                return;
             }
 
+            existingAccountsSection.classList.remove('hidden');
+            accountList.innerHTML = '';
+
+            userKeys.forEach(userName => {
+                const acc = accounts[userName];
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'w-full bg-white hover:bg-sage-50 border border-beige-200 rounded-2xl px-4 py-3 flex items-center justify-between transition active:scale-[0.99] shadow-2xs';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-2.5 text-left min-w-0">
+                        <span class="w-8 h-8 rounded-full bg-sage-100 text-sage-600 flex items-center justify-center text-sm shrink-0">🌿</span>
+                        <div class="truncate">
+                            <div class="text-sm font-bold text-beige-700 truncate">${escapeHTML(acc.userName)}</div>
+                            <div class="text-[11px] text-beige-500 truncate">相手：${escapeHTML(acc.partnerName)}（${acc.messages.length}件の対話）</div>
+                        </div>
+                    </div>
+                    <span class="text-xs text-sage-600 font-bold shrink-0 ml-2">入る →</span>
+                `;
+                btn.addEventListener('click', () => loginUser(userName));
+                accountList.appendChild(btn);
+            });
+        }
+
+        // --- 特定ユーザーでログインしてチャット画面を開く ---
+        function loginUser(userName) {
+            if (!accounts[userName]) return;
+            currentUserId = userName;
+            localStorage.setItem(CURRENT_USER_KEY, userName);
+            
+            currentMode = 'self';
             applyNamesToUI();
             renderAllMessages();
             updateModeUI();
+            authScreen.classList.add('hidden');
         }
 
         // --- 名前を画面に反映 ---
         function applyNamesToUI() {
-            headerPartnerName.textContent = appNames.partnerName;
-        }
-
-        // --- 名前の保存 ---
-        function saveNames() {
-            try {
-                localStorage.setItem(NAMES_STORAGE_KEY, JSON.stringify(appNames));
-            } catch (e) {
-                console.error('名前の保存エラー:', e);
-            }
-        }
-
-        // --- メッセージの保存 ---
-        function saveMessages() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(messages));
-            } catch (e) {
-                console.error('ストレージ保存エラー:', e);
-            }
+            const acc = getCurrentAccount();
+            if (!acc) return;
+            headerPartnerName.textContent = acc.partnerName;
+            headerSubText.textContent = `${acc.userName}の対話スペース`;
         }
 
         // --- 現在時刻のフォーマット (HH:MM) ---
@@ -386,6 +518,7 @@
 
         // --- 吹き出し要素の作成 ---
         function createBubbleElement(msg, animate = false) {
+            const acc = getCurrentAccount();
             const wrapper = document.createElement('div');
             wrapper.dataset.id = msg.id;
             
@@ -397,7 +530,7 @@
                         ☁️
                     </div>
                     <div class="flex flex-col items-start">
-                        <span class="text-[11px] text-beige-500 ml-1 mb-1">${escapeHTML(appNames.partnerName)}</span>
+                        <span class="text-[11px] text-beige-500 ml-1 mb-1">${escapeHTML(acc.partnerName)}</span>
                         <div class="flex items-end gap-1.5">
                             <div class="bubble-body cursor-pointer active:scale-[0.98] transition-transform bg-white border border-beige-200 text-beige-700 px-4 py-3 rounded-2xl rounded-bl-sm shadow-xs text-[15px] leading-relaxed whitespace-pre-wrap break-words" title="タップして削除">${escapeHTML(msg.text)}</div>
                             <div class="flex flex-col items-start shrink-0 mb-0.5 gap-0.5">
@@ -412,7 +545,7 @@
                 wrapper.className = `group flex items-end justify-end gap-2.5 max-w-[88%] ml-auto ${animate ? 'animate-bubble-right' : ''}`;
                 wrapper.innerHTML = `
                     <div class="flex flex-col items-end">
-                        <span class="text-[11px] text-sage-600 font-medium mr-1 mb-1">${escapeHTML(appNames.userName)}</span>
+                        <span class="text-[11px] text-sage-600 font-medium mr-1 mb-1">${escapeHTML(acc.userName)}</span>
                         <div class="flex items-end gap-1.5">
                             <div class="flex flex-col items-end shrink-0 mb-0.5 gap-0.5">
                                 <button type="button" class="delete-msg-btn text-[10px] text-beige-500/60 hover:text-beige-700 px-1 py-0.5 rounded transition" aria-label="削除">削除</button>
@@ -442,6 +575,9 @@
 
         // --- 全メッセージの再描画 ---
         function renderAllMessages() {
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
             chatContainer.innerHTML = '';
             
             // 日付バッジ（雰囲気づくり）
@@ -450,7 +586,7 @@
             dateBadge.innerHTML = `<span class="text-[11px] bg-beige-200/70 text-beige-500 px-3 py-1 rounded-full">今日</span>`;
             chatContainer.appendChild(dateBadge);
 
-            messages.forEach(msg => {
+            acc.messages.forEach(msg => {
                 chatContainer.appendChild(createBubbleElement(msg, false));
             });
 
@@ -466,6 +602,9 @@
 
         // --- モード切り替え時のUI更新 ---
         function updateModeUI() {
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
             if (currentMode === 'self') {
                 // 「☁️ 今の気持ち」モードのスタイル
                 modeSelfBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 bg-white text-beige-700 shadow-sm';
@@ -475,7 +614,7 @@
                 footerArea.classList.add('bg-beige-100');
 
                 modeDot.className = 'inline-block w-2 h-2 rounded-full bg-beige-300';
-                modeHintText.textContent = `今の弱音やモヤモヤを、そのまま吐き出してみよう`;
+                modeHintText.textContent = `${acc.partnerName}の弱音やモヤモヤを、そのまま吐き出してみよう`;
                 modeHintText.className = 'text-beige-500';
 
                 messageInput.placeholder = 'いまどんな気持ち？無理に前向きにならなくて大丈夫だよ...';
@@ -492,10 +631,10 @@
                 footerArea.classList.add('bg-sage-50');
 
                 modeDot.className = 'inline-block w-2 h-2 rounded-full bg-sage-500';
-                modeHintText.textContent = `${appNames.userName}として、${appNames.partnerName}に優しい言葉をかけてあげよう`;
+                modeHintText.textContent = `${acc.userName}として、${acc.partnerName}に優しい言葉をかけてあげよう`;
                 modeHintText.className = 'text-sage-600 font-medium';
 
-                messageInput.placeholder = `${appNames.partnerName}にどんな優しい言葉をかけてあげる？`;
+                messageInput.placeholder = `${acc.partnerName}にどんな優しい言葉をかけてあげる？`;
                 messageInput.classList.remove('border-beige-200', 'focus:border-beige-300');
                 messageInput.classList.add('border-sage-400/50', 'focus:border-sage-500');
 
@@ -504,6 +643,41 @@
         }
 
         // --- イベントリスナー設定 ---
+
+        // 新規アカウント作成ボタン（完全一致の重複チェック付き）
+        createAccountBtn.addEventListener('click', () => {
+            const newUserName = regUserName.value.trim();
+            const newPartnerName = regPartnerName.value.trim() || 'あいちゃん';
+
+            if (!newUserName) {
+                regErrorMsg.textContent = 'あなたの名前を入力してね';
+                regErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // 完全一致のユーザー名がすでに存在するかチェック
+            if (Object.prototype.hasOwnProperty.call(accounts, newUserName)) {
+                regErrorMsg.textContent = `「${newUserName}」はすでに使われているよ。別の名前をつけてね（下のリストから入ることもできるよ）`;
+                regErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // 新しいスペースを作成して保存
+            accounts[newUserName] = {
+                userName: newUserName,
+                partnerName: newPartnerName,
+                messages: [...defaultMessages]
+            };
+            saveAllAccounts();
+            loginUser(newUserName);
+        });
+
+        // スペース切替ボタン
+        switchAccountBtn.addEventListener('click', () => {
+            localStorage.removeItem(CURRENT_USER_KEY);
+            currentUserId = null;
+            showAuthScreen();
+        });
 
         // モード切替ボタン
         modeSelfBtn.addEventListener('click', () => {
@@ -521,6 +695,9 @@
         // メッセージ送信処理
         messageForm.addEventListener('submit', (e) => {
             e.preventDefault();
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
             const text = messageInput.value.trim();
             if (!text) return;
 
@@ -531,8 +708,8 @@
                 time: getCurrentTime()
             };
 
-            messages.push(newMsg);
-            saveMessages();
+            acc.messages.push(newMsg);
+            saveAllAccounts();
 
             // 吹き出しをアニメーション付きで追加
             const bubble = createBubbleElement(newMsg, true);
@@ -561,8 +738,11 @@
 
         // 名前変更モーダルの操作
         editNamesBtn.addEventListener('click', () => {
-            inputPartnerName.value = appNames.partnerName;
-            inputUserName.value = appNames.userName;
+            const acc = getCurrentAccount();
+            if (!acc) return;
+            inputPartnerName.value = acc.partnerName;
+            inputUserName.value = acc.userName;
+            editNameErrorMsg.classList.add('hidden');
             nameModal.classList.remove('hidden');
         });
 
@@ -571,13 +751,40 @@
         });
 
         saveNameBtn.addEventListener('click', () => {
+            const acc = getCurrentAccount();
+            if (!acc) return;
+
             const newPartner = inputPartnerName.value.trim() || 'あいちゃん';
-            const newUser = inputUserName.value.trim() || 'はなこ';
+            const newUser = inputUserName.value.trim();
+
+            if (!newUser) {
+                editNameErrorMsg.textContent = 'あなたの名前を入力してね';
+                editNameErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // 名前を変更する場合、他のスペースと完全一致しないかチェック
+            if (newUser !== currentUserId && Object.prototype.hasOwnProperty.call(accounts, newUser)) {
+                editNameErrorMsg.textContent = `「${newUser}」はすでに使われている名前だよ`;
+                editNameErrorMsg.classList.remove('hidden');
+                return;
+            }
+
+            // ユーザー名自体が変わった場合はキーを移行
+            if (newUser !== currentUserId) {
+                accounts[newUser] = {
+                    userName: newUser,
+                    partnerName: newPartner,
+                    messages: acc.messages
+                };
+                delete accounts[currentUserId];
+                currentUserId = newUser;
+                localStorage.setItem(CURRENT_USER_KEY, newUser);
+            } else {
+                acc.partnerName = newPartner;
+            }
             
-            appNames.partnerName = newPartner;
-            appNames.userName = newUser;
-            
-            saveNames();
+            saveAllAccounts();
             applyNamesToUI();
             updateModeUI();
             renderAllMessages();
@@ -591,9 +798,10 @@
         });
 
         confirmDeleteBtn.addEventListener('click', () => {
-            if (targetDeleteId !== null) {
-                messages = messages.filter(m => m.id !== targetDeleteId);
-                saveMessages();
+            const acc = getCurrentAccount();
+            if (acc && targetDeleteId !== null) {
+                acc.messages = acc.messages.filter(m => m.id !== targetDeleteId);
+                saveAllAccounts();
                 renderAllMessages();
                 targetDeleteId = null;
             }
@@ -603,4 +811,5 @@
         // アプリ起動
         init();
     </script>
+</body>
 </body>

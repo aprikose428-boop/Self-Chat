@@ -112,7 +112,7 @@
                     ☁️
                 </div>
                 <div>
-                    <h1 id="headerPartnerName" class="text-base font-bold text-beige-700 tracking-wide">あいちゃん</h1>
+                    <h1 id="headerPartnerName" class="text-base font-bold text-beige-700 tracking-wide">疲れちゃったわたし</h1>
                     <p class="text-[11px] text-beige-500">あなたの気持ちに寄り添う場所</p>
                 </div>
             </div>
@@ -151,7 +151,7 @@
             <!-- 現在のモードのヒント表示 -->
             <div id="modeHint" class="text-xs text-beige-500 mb-2 px-1 flex items-center gap-1.5 transition-all">
                 <span class="inline-block w-2 h-2 rounded-full bg-beige-300" id="modeDot"></span>
-                <span id="modeHintText">あいちゃんの弱音やモヤモヤを、そのまま吐き出してみよう</span>
+                <span id="modeHintText">今の弱音やモヤモヤを、そのまま吐き出してみよう</span>
             </div>
 
             <!-- 2. 入力欄と大きな送信ボタン -->
@@ -202,7 +202,7 @@
                             type="text" 
                             id="inputPartnerName" 
                             maxlength="15"
-                            placeholder="例：あいちゃん" 
+                            placeholder="例：疲れちゃったわたし" 
                             class="w-full bg-white border border-beige-200 focus:border-sage-400 rounded-xl px-3.5 py-2.5 text-sm text-beige-700 focus:outline-none"
                         >
                     </div>
@@ -263,7 +263,7 @@
 
         // 名前の初期値
         let appNames = {
-            partnerName: 'あいちゃん',
+            partnerName: '疲れちゃったわたし',
             userName: 'はなこ'
         };
 
@@ -571,7 +571,7 @@
         });
 
         saveNameBtn.addEventListener('click', () => {
-            const newPartner = inputPartnerName.value.trim() || 'あいちゃん';
+            const newPartner = inputPartnerName.value.trim() || '疲れちゃったわたし';
             const newUser = inputUserName.value.trim() || 'はなこ';
             
             appNames.partnerName = newPartner;
